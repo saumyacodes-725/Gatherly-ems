@@ -287,7 +287,7 @@ Encapsulates SQL logic to maintain abstraction between application logic and dat
 
 ---
 
-##6. Database Connectivity (JDBC & Transaction Management)
+## 6. Database Connectivity (JDBC & Transaction Management)
 The system uses JDBC with explicit transaction management to ensure data consistency, atomicity, and fault tolerance, especially during critical workflows such as event registration and capacity allocation.
 All database connections are obtained via a centralized DatabaseConnection utility class to ensure reuse, consistency, and controlled lifecycle management.
 
@@ -299,15 +299,15 @@ con.setAutoCommit(false);
 
 ---
 
-##7. JDBC Transaction Management & Atomic Registration Flow (High Priority)
+## 7. JDBC Transaction Management & Atomic Registration Flow (High Priority)
 To ensure correctness under concurrent access and partial failures, the event registration workflow is fully transactional.
-###Transactional Guarantee
+### Transactional Guarantee
 When a customer registers for an event, two operations must succeed together:
 -A new registration record is inserted.
 -The event’s available capacity/slot count is reduced.
 These operations are executed within a single JDBC transaction, ensuring atomicity.
 
-###Why This Matters
+### Why This Matters
 -Prevents overbooking
 -Avoids orphaned registrations
 -Ensures ACID compliance
@@ -330,7 +330,7 @@ try {
 }
 ```
 
-###Key Properties Ensured
+### Key Properties Ensured
 -Atomicity: All-or-nothing execution
 -Consistency: Capacity never becomes negative
 -Isolation: Concurrent registrations are safely handled
@@ -339,11 +339,11 @@ try {
 
 ---
 
-##8. Strict MVC Architecture & Separation of Concerns
+## 8. Strict MVC Architecture & Separation of Concerns
 The EMS strictly follows the Model–View–Controller (MVC) design pattern to improve maintainability, scalability, and testability.
 
-###Layer Responsibilities
-####Controller Layer (JavaFX Controllers)
+### Layer Responsibilities
+#### Controller Layer (JavaFX Controllers)
 -Handles UI events only
 -Collects user input
 -Delegates logic to Service classes
@@ -353,7 +353,7 @@ The EMS strictly follows the Model–View–Controller (MVC) design pattern to i
 eventService.registerForEvent(customerId, eventId);
 ```
 
-####Service Layer (Business Logic)
+#### Service Layer (Business Logic)
 
 -Contains all scheduling rules
 -Performs capacity validation
@@ -369,7 +369,7 @@ public void registerForEvent(int customerId, int eventId) {
 }
 ```
 
-####DAO Layer (Persistence)
+#### DAO Layer (Persistence)
 -Executes only SQL
 -Uses PreparedStatement
 -No UI or business logic
@@ -385,7 +385,7 @@ public void decrementAvailableSlots(int eventId, Connection con) throws SQLExcep
 ```
 ---
 
-##9. Validation & Capacity Enforcement (DAO + Service Driven)
+## 9. Validation & Capacity Enforcement (DAO + Service Driven)
 All event capacity checks and scheduling constraints are enforced outside the UI layer to ensure correctness regardless of entry point.
 Validation Rules
 -No registration allowed if available_slots <= 0
@@ -398,7 +398,7 @@ This double-layer validation ensures safety even if UI checks are bypassed.
 
 ---
 
-##10. Concurrency Safety & Data Integrity
+## 10. Concurrency Safety & Data Integrity
 -Transactions prevent race conditions during simultaneous bookings
 -SQL constraints + transactional logic guarantee consistency
 -Background threads are synchronized only at DAO boundaries
