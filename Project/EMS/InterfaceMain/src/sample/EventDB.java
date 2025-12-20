@@ -96,6 +96,37 @@ public class EventDB {
         return obj.getStudioCost(id);
     }
 
+    public String addEvent(Connection conn, String name, String type, String date, int guests, int total_cost, String start, String end, String cust_id,
+                           String venue_id, String studio_id, String menu_id, String catering_id,
+                           String media_id, int approved) throws SQLException {
+
+        System.out.println("Database - adding an event (transactional)");
+
+        String query = "select * from event";
+        Statement stmt = conn.createStatement();
+        ResultSet rs = stmt.executeQuery(query);
+
+        String last_id = "10000";
+
+        while (rs.next()) {
+            last_id = rs.getString("event_id");
+        }
+
+        int temp = Integer.parseInt(last_id);
+        temp++;
+        String new_id = Integer.toString(temp);
+
+        query = "INSERT into EVENT(event_id, name, type, event_date, guests, total_cost, starting_time, ending_time," +
+                "cust_id, venue_id, studio_id, menu_id, catering_id, media_id, approved)" + "values('" + new_id + "','" + name + "','" + type + "'," +
+                "STR_TO_DATE('" + date + "','%d/%m/%Y')" + "," + Integer.toString(guests) + "," + Integer.toString(total_cost) + ",'" + start + "','" +
+                end + "','" + cust_id + "','" + venue_id + "','" + studio_id + "','" + menu_id + "','" + catering_id + "','" + media_id + "'," + Integer.toString(approved) + ")";
+
+        stmt.executeUpdate(query);
+        // Do NOT commit here
+
+        return new_id;
+    }
+
     public String addEvent(String name, String type, String date, int guests, int total_cost, String start, String end, String cust_id,
                            String venue_id, String studio_id, String menu_id, String catering_id,
                            String media_id, int approved) {

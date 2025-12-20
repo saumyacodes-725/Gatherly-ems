@@ -477,8 +477,8 @@ public class event_book_Controller {
 
     //////////////////////////////////////////////////////////////////
 
-    public void generateMenu() {
-        System.out.println("Generating desired menu");
+    public Menu generateMenuObject() {
+        System.out.println("Generating desired menu object");
 
         Menu menu = new Menu();
         int price = 0;
@@ -603,12 +603,11 @@ public class event_book_Controller {
 
         menu.setCost(price);
 
-        // adding to database
-        selectedMenu_id = menu.addMenu();
+        return menu;
     }
 
-    public void generateMediaReqs() {
-        System.out.println("Generating new media requirements");
+    public Media_Requirements generateMediaReqsObject() {
+        System.out.println("Generating new media requirements object");
 
         Media_Requirements media = new Media_Requirements();
 
@@ -618,8 +617,7 @@ public class event_book_Controller {
         media.setDrone(media_drone.isSelected() ? 1 : 0);
         media.setCrane(media_crane.isSelected() ? 1 : 0);
 
-        // adding to database
-        selectedMedia_id = media.addMediaRequirements();
+        return media;
     }
 
     // processing booking details
@@ -647,26 +645,26 @@ public class event_book_Controller {
 
         String e_date = Integer.toString(day) + "/" + Integer.toString(month) + "/" + Integer.toString(year);
         String temp_date = Integer.toString(year) + "-" +  Integer.toString(month) + "-" + Integer.toString(day);
-        event.setDate(temp_date);
+        event.setDate(e_date); // Use formatted date for DB
 
-        if (event.isDateBooked()) {
-            openPopup("Warning", "That date is unavailable. Please select another.");
-            return;
+        // generate objects
+        Menu menu = generateMenuObject();
+        Media_Requirements media = generateMediaReqsObject();
+
+        EventService eventService = new EventService();
+        try {
+            eventService.bookEvent(event, menu, media, LoggedInUsers.getCust_id(), selectedVenue_id, selectedStudio_id, selectedCatering_id);
+            
+            String msg = "This is a confirmation message that your event has been booked with us. Event details are as follows: Name : " + event.getName() +
+                    ", Type : " + event.getType() + ", Date: " + event.getDate();
+            emailClass.sendEmail("Event Booked", msg, LoggedInUsers.getCust().getEmail_address());
+
+            goToPayment(Integer.toString(event.getPrice()));
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            openPopup("Booking Failed", e.getMessage());
         }
-
-        event.setDate(e_date);
-
-        generateMenu();
-        generateMediaReqs();
-
-        event.bookEvent(LoggedInUsers.getCust_id(), selectedVenue_id, selectedStudio_id,
-               selectedMenu_id, selectedCatering_id, selectedMedia_id);
-
-        String msg = "This is a confirmation message that your event has been booked with us. Event details are as follows: Name : " + event.getName() +
-                ", Type : " + event.getType() + ", Date: " + event.getDate();
-        emailClass.sendEmail("Event Booked", msg, LoggedInUsers.getCust().getEmail_address());
-
-        goToPayment(Integer.toString(event.getPrice()));
     }
 
     ////////////////////// SCENE SWITCHING //////////////////////

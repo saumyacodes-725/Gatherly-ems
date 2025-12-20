@@ -190,6 +190,42 @@ public class MenuDB {
         return emptyObj;
     }
 
+    public String addMenu(Connection conn, Menu obj) throws SQLException {
+        System.out.println("Database - inserting a menu (transactional)");
+
+        String query = "select * from menu";
+        Statement stmt = conn.createStatement();
+        ResultSet rs = stmt.executeQuery(query);
+
+        String last_id = "10000";
+
+        while (rs.next()) {
+            last_id = rs.getString("menu_id");
+        }
+
+        int temp = Integer.parseInt(last_id);
+        temp++;
+        String new_id = Integer.toString(temp);
+
+        int df = obj.isDryfruit() ? 1 : 0;
+        int sg = obj.isSugarFree() ? 1 : 0;
+        int ck = obj.isCoke() ? 1 : 0;
+        int mr = obj.isMiranda() ? 1 : 0;
+        int sp = obj.isSprite() ? 1 : 0;
+        int wt = obj.isWater() ? 1 : 0;
+        int ic = obj.isIcecream() ? 1 : 0;
+        int cake = obj.isCake() ? 1 : 0;
+
+        query = "insert into MENU(MENU_ID, RICE, BREAD, PROTEIN, COKE, MIRANDA, SPRITE, WATER, DRYFRUIT, SUGARFREE, ICECREAM, CAKE, COST)" +
+                "values('" + new_id + "','" + obj.getRice() + "','" + obj.getBread() + "','" + obj.getProtein() + "'," + ck + "," + mr + "," + sp + "," +
+                wt + "," + df + "," + sg + "," + ic + "," + cake + "," + obj.getCost() + ")";
+
+        stmt.executeUpdate(query);
+        // Do NOT commit here
+
+        return new_id;
+    }
+
     public String addMenu()                           //Manager can add menu
     {
         Scanner input = new Scanner(System.in);

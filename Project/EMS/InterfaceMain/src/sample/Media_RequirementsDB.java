@@ -163,6 +163,33 @@ public class Media_RequirementsDB
         }
     }
 
+    public String addMediaRequirement(Connection conn, Media_Requirements mr) throws SQLException {
+        System.out.println("Database - adding media requirement (transactional)");
+
+        String query = "select * from MEDIA_REQUIREMENTS";
+        Statement stmt = conn.createStatement();
+        ResultSet rs = stmt.executeQuery(query);
+
+        String last_id = "10000";
+
+        while (rs.next()) {
+            last_id = rs.getString("media_id");
+        }
+
+        int temp = Integer.parseInt(last_id);
+        temp++;
+        String new_id = Integer.toString(temp);
+
+        query = "insert into MEDIA_REQUIREMENTS(media_id, photography, videography, album, drone, crane)" +
+                "values('" + new_id + "'," + Integer.toString(mr.getPhotography()) + "," + Integer.toString(mr.getVideography()) + "," +
+                Integer.toString(mr.getAlbum_printing()) + "," + Integer.toString(mr.getDrone()) + "," + Integer.toString(mr.getCrane()) + ")";
+
+        stmt.executeUpdate(query);
+        // Do NOT commit here
+
+        return new_id;
+    }
+
     public String addMediaRequirement(Media_Requirements mr) {
         try (
                 Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/" + Globals.getDb_name(), Globals.getDb_username(), Globals.getDb_pass());
